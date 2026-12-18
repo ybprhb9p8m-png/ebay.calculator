@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="حاسبة eBay">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>حاسبة أرباح eBay</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#151f31; --muted:#9aa8bd; --line:#2a3850; --accent:#62d6a5; --red:#ff8585; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:24px 16px 40px; background:radial-gradient(ellipse at top,#1b2b45 0,#0b1220 58%); color:#f5f7fb; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif; }
+    main { width:min(100%,520px); margin:0 auto; }
+    header { text-align:center; margin:10px 0 24px; }
+    .logo { width:58px;height:58px;margin:0 auto 12px;border-radius:18px;background:linear-gradient(135deg,#62d6a5,#299b82);display:grid;place-items:center;color:#082018;font-size:27px;font-weight:900;box-shadow:0 10px 30px #0005; }
+    h1 { margin:0 0 7px;font-size:26px;letter-spacing:-.4px; }
+    header p { margin:0;color:var(--muted);font-size:14px; }
+    .card { background:linear-gradient(180deg,#182438,#131d2e);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 45px #0003; }
+    .field { margin-bottom:15px; }
+    label { display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:14px;color:#dce5f2; }
+    .hint { color:var(--muted);font-size:11px; }
+    .input-wrap { position:relative; }
+    input { width:100%;height:52px;border:1px solid #35445c;border-radius:13px;background:#0d1727;color:white;padding:0 14px;font-size:18px;outline:none;direction:ltr;text-align:left; }
+    input:focus { border-color:var(--accent);box-shadow:0 0 0 3px #62d6a51c; }
+    .currency { position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#91a1b8;pointer-events:none; }
+    .fee-box { margin:18px 0;padding:13px 15px;border-radius:14px;background:#0e1929;border:1px dashed #3b506b;display:flex;justify-content:space-between;gap:12px;align-items:center; }
+    .fee-box span:first-child { color:#b8c5d8;font-size:13px; }
+    .fee-box strong { font-size:16px;direction:ltr; }
+    .result { margin-top:16px;border-radius:18px;padding:19px;background:linear-gradient(135deg,#143b35,#102b32);border:1px solid #286454;text-align:center; }
+    .result.negative { background:linear-gradient(135deg,#48272d,#2d1c2a);border-color:#75414b; }
+    .result .caption { color:#b8d8cf;font-size:13px; }
+    .result .amount { font-size:38px;font-weight:800;letter-spacing:-1px;margin:6px 0;direction:ltr; }
+    .result.negative .amount { color:#ff9b9b; }
+    .result .sub { color:#b6c8c3;font-size:12px; }
+    .breakdown { margin-top:19px; }
+    .breakdown h2 { font-size:15px;margin:0 0 10px; }
+    .rowline { display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #29364b;color:#c7d2e1;font-size:13px;gap:12px; }
+    .rowline:last-child { border-bottom:0; }
+    .rowline b { color:#f5f7fb;direction:ltr;white-space:nowrap; }
+    .rowline.total { font-size:14px;font-weight:700;color:white; }
+    .actions { display:flex;gap:10px;margin-top:18px; }
+    button { flex:1;border:1px solid #3a4b64;border-radius:12px;padding:13px;background:#24334a;color:#fff;font-size:14px;font-weight:700; }
+    button.primary { background:var(--accent);color:#092219;border-color:var(--accent); }
+    .note { margin:15px 3px 0;color:#8797ad;font-size:11px;line-height:1.7;text-align:center; }
+    @media (max-width:380px) { body{padding:18px 12px 30px}.card{padding:16px}.amount{font-size:32px!important} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">e</div>
+    <h1>حاسبة أرباح eBay</h1>
+    <p>احسب العمولة وصافي ربحك بسهولة</p>
+  </header>
+
+  <section class="card">
+    <div class="field">
+      <label for="sale">سعر البيع <span class="hint">المبلغ الذي دفعه المشتري</span></label>
+      <div class="input-wrap"><input id="sale" type="text" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="currency">€</span></div>
+    </div>
+    <div class="field">
+      <label for="item">تكلفة العنصر</label>
+      <div class="input-wrap"><input id="item" type="text" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="currency">€</span></div>
+    </div>
+    <div class="field">
+      <label for="shipping">تكلفة الشحن</label>
+      <div class="input-wrap"><input id="shipping" type="text" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span class="currency">€</span></div>
+    </div>
+    <div class="field">
+      <label for="packaging">تكلفة التغليف</label>
+      <div class="input-wrap"><input id="packaging" type="text" inputmode="decimal" placeholder="0,00"><span class="currency">€</span></div>
+    </div>
+    <div class="field">
+      <label for="vat">ضريبة القيمة المضافة على العمولة <span class="hint">افتراضياً 19% — يمكنك تعديلها</span></label>
+      <div class="input-wrap"><input id="vat" type="text" inputmode="decimal" value="19"><span class="currency">%</span></div>
+    </div>
+
+    <div class="fee-box">
+      <span>العمولة قبل الضريبة (14% + 0.35 €)</span>
+      <strong id="fee">€0.00</strong>
+    </div>
+    <div class="fee-box" style="margin-top:-8px">
+      <span>ضريبة القيمة المضافة على العمولة</span>
+      <strong id="vat-amount">€0.00</strong>
+    </div>
+
+    <div class="fee-box">
+      <span>عمولة eBay (14% + 0.35 €)</span>
+      <strong id="fee">€0.00</strong>
+    </div>
+
+    <div class="result" id="result">
+      <div class="caption">صافي الربح</div>
+      <div class="amount" id="profit">€0.00</div>
+      <div class="sub" id="margin">هامش الربح: 0%</div>
+    </div>
+
+    <div class="breakdown">
+      <h2>تفاصيل الحساب</h2>
+      <div class="rowline"><span>سعر البيع</span><b id="b-sale">€0.00</b></div>
+      <div class="rowline"><span>عمولة eBay قبل الضريبة (14% + 0.35€)</span><b id="b-percent">− €0.00</b></div>
+      <div class="rowline"><span>ضريبة القيمة المضافة على العمولة</span><b id="b-vat">− €0.00</b></div>
+      <div class="rowline"><span>تكلفة العنصر</span><b id="b-item">− €0.00</b></div>
+      <div class="rowline"><span>تكلفة الشحن</span><b id="b-shipping">− €0.00</b></div>
+      <div class="rowline"><span>تكلفة التغليف</span><b id="b-packaging">− €0.00</b></div>
+      <div class="rowline total"><span>صافي الربح النهائي</span><b id="b-profit">€0.00</b></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="reset" type="button">مسح الحقول</button>
+      <button id="share" type="button">مشاركة النتيجة</button>
+    </div>
+  </section>
+  <p class="note">الحساب يضيف ضريبة القيمة المضافة على عمولة eBay فقط. النسبة الافتراضية 19% ويمكنك تعديلها. قد تختلف رسوم eBay الفعلية حسب فئة المنتج والبلد والضرائب.</p>
+</main>
+<script>
+  const ids = ["sale","item","shipping","packaging","vat"];
+  const $ = id => document.getElementById(id);
+  const money = n => "€" + n.toFixed(2);
+  // Accept both German/Arabic-style decimal comma and decimal point.
+  function val(id) {
+    const raw = String($(id).value || "").trim().replace(/\s/g, "").replace(",", ".");
+    const n = parseFloat(raw);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+  function calculate() {
+    const sale=val("sale"), item=val("item"), shipping=val("shipping"), packaging=val("packaging");
+    const vatRate=val("vat");
+    const percentFee=sale*0.14, fixedFee=sale>0?0.35:0;
+    const baseFee=percentFee+fixedFee;
+    const vatAmount=baseFee*(vatRate/100);
+    const totalFee=baseFee+vatAmount;
+    const profit=sale-totalFee-item-shipping-packaging;
+    const margin=sale>0?(profit/sale*100):0;
+    $("fee").textContent=money(baseFee);
+    $("vat-amount").textContent=money(vatAmount);
+    $("profit").textContent=money(profit);
+    $("margin").textContent="هامش الربح: "+(sale>0?margin.toFixed(1):"0.0")+"%";
+    $("b-sale").textContent=money(sale);
+    $("b-percent").textContent="− "+money(baseFee);
+    $("b-vat").textContent="− "+money(vatAmount);
+    $("b-item").textContent="− "+money(item);
+    $("b-shipping").textContent="− "+money(shipping);
+    $("b-packaging").textContent="− "+money(packaging);
+    $("b-profit").textContent=money(profit);
+    $("result").classList.toggle("negative",profit<0);
+  }
+  ids.forEach(id=>$(id).addEventListener("input",calculate));
+  $("reset").addEventListener("click",()=>{ids.forEach(id=>$(id).value="");$("vat").value="19";calculate();});
+  $("share").addEventListener("click",async()=>{
+    const text=`حاسبة أرباح eBay\nسعر البيع: ${money(val("sale"))}\nعمولة eBay قبل الضريبة: ${$("fee").textContent}\nضريبة القيمة المضافة: ${$("vat-amount").textContent}\nصافي الربح: ${$("profit").textContent}`;
+    if(navigator.share){try{await navigator.share({title:"نتيجة حساب أرباح eBay",text});}catch(e){}}
+    else if(navigator.clipboard){await navigator.clipboard.writeText(text);$("share").textContent="تم النسخ ✓";setTimeout(()=>$("share").textContent="مشاركة النتيجة",1800);}
+  });
+  calculate();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  }
+</script>
+</body>
+</html>
